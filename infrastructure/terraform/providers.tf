@@ -1,4 +1,6 @@
 provider "aws" {
+  # Keep the existing profile/account so Terraform continues using the
+  # previously configured AWS credentials and state.
   profile = "apnidukaan"
   region  = "eu-central-1"
 
@@ -8,7 +10,7 @@ provider "aws" {
 
   default_tags {
     tags = {
-      Project     = "ApniDukaan"
+      Project     = "OnlineBoutique"
       Environment = "Development"
       ManagedBy   = "Terraform"
       Team        = "DevOps"

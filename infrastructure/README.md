@@ -1,96 +1,46 @@
-# ApniDukaan - Infrastructure
+# Online Boutique - AWS Infrastructure
 
-AWS infrastructure for the ApniDukaan microservices project, provisioned using Terraform.
+Terraform configuration for running Google Cloud Platform's Online Boutique microservices demo on Amazon EKS.
 
-## Architecture
+## AWS layout
 
-```mermaid
-flowchart TB
-    Internet((Internet)) --> ALB[Application Load Balancer]
+- Region: `eu-central-1`
+- VPC with two public and two private subnets across two Availability Zones
+- Internet Gateway and one NAT Gateway for private worker-node egress
+- Amazon EKS control plane with API, audit, and authenticator logs
+- EKS managed node group (default: two `t3.medium` workers, scalable to three)
+- OIDC provider and IAM role for the VPC CNI
+- EKS managed add-ons: VPC CNI, kube-proxy, and CoreDNS
+- Terraform remote state in the existing encrypted/versioned S3 bucket
 
-    subgraph AWS["AWS - eu-central-1"]
-        subgraph Public["Public Subnets - 2 AZs"]
-            ALB
-            NAT[NAT Gateway]
-            IGW[Internet Gateway]
-        end
+## Application exposure
 
-        subgraph Private["Private Subnets - 2 AZs"]
-            Nodes[EC2 Managed Node Group]
-            FE[Frontend - NodePort 30080]
-            API[API Gateway - NodePort 30081]
-            BE[Backend Services - ClusterIP]
-        end
+The Online Boutique Kubernetes manifests include a `frontend-external` Service of type `LoadBalancer` on port 80. When applied to EKS, Kubernetes will request an AWS load balancer for the frontend Service. The team should verify which AWS load balancer controller/cloud integration is installed and check the Service's external address after deployment.
 
-        EKS[Amazon EKS Control Plane]
-        ECR[Amazon ECR - 11 Repositories]
-        IAM[IAM Roles and Policies]
-        CW[CloudWatch Logs]
-        S3[S3 Terraform Remote State]
-    end
+The previous hand-built ApniDukaan ALB and target groups are retained in Terraform for state safety, but they still target the old NodePorts (30080/30081) and are not wired to Online Boutique. Review the Terraform plan and AWS console before deciding whether to repurpose or remove them; deleting them may incur downtime and change AWS resources.
 
-    Jenkins[Jenkins CI] -->|Push Images| ECR
-    ALB -->|Default Traffic| FE
-    ALB -->|/api and /api/*| API
-    FE --> Nodes
-    API --> BE
-    Nodes -->|Pull Images| ECR
-    Nodes --> NAT
-    NAT --> IGW
-    EKS -->|Manages| Nodes
-    EKS --> CW
-    IAM -.-> EKS
-    Terraform[Terraform] -->|Store State| S3
+## Images and CI
+
+The new application images are planned to be built and pushed by Jenkins to Docker Hub. Kubernetes manifests must use the exact Docker Hub image repository and tag for each service. Public Docker Hub images do not require ECR pull permissions.
+
+The existing ApniDukaan ECR repositories and Jenkins ECR IAM configuration are retained in Terraform to avoid accidentally deleting existing repositories/images from AWS. They are legacy resources and are not part of the new Online Boutique image flow.
+
+## Important state and naming notes
+
+- The existing S3 backend bucket and state key are intentionally unchanged.
+- The existing AWS profile/account and resource-name prefix (`apnidukaan-dev`) are intentionally retained to avoid an accidental EKS cluster replacement. Migrate Terraform state and resource names separately if you want to rename AWS resources later.
+- The EKS public API endpoint currently defaults to `0.0.0.0/0` for team access. For safer use, set `cluster_public_access_cidrs` to trusted public IP addresses as `x.x.x.x/32`.
+- Worker-node size and count are configurable through Terraform variables. The default is two `t3.medium` nodes, with scaling up to three; check AWS pricing and quota before applying.
+
+## Validate before apply
+
+Run Terraform from `infrastructure/terraform`:
+
+```bash
+terraform init
+terraform fmt -recursive
+terraform validate
+terraform plan
 ```
 
-## AWS Services Used
-
-| Service | Purpose |
-|---|---|
-| VPC | Isolated AWS network |
-| Public Subnets | Host the ALB and NAT Gateway |
-| Private Subnets | Host EKS worker nodes |
-| Internet Gateway | Internet connectivity |
-| NAT Gateway | Outbound internet access |
-| Amazon EKS | Managed Kubernetes cluster |
-| EC2 Managed Node Group | Runs application workloads |
-| Amazon ECR | Stores 11 container repositories |
-| Application Load Balancer | Routes traffic to Frontend and API Gateway |
-| IAM | Access management and permissions |
-| OIDC | IAM integration with Kubernetes service accounts |
-| CloudWatch | EKS control plane logs |
-| Amazon S3 | Terraform remote state storage |
-
-## Infrastructure Highlights
-
-- Infrastructure provisioned using Terraform.
-- EKS worker nodes distributed across two Availability Zones.
-- Frontend NodePort: `30080`.
-- API Gateway NodePort: `30081`.
-- Backend services use ClusterIP.
-- Jenkins IAM user has restricted permissions to push images to ECR.
-- EKS nodes have permissions to pull images from ECR.
-- Terraform state is stored in an encrypted, versioned S3 bucket.
-- EKS control plane API, audit, and authenticator logs are enabled.
-
-## Notes
-
-- Dockerfiles and Kubernetes manifests are maintained separately.
-- The EKS public API endpoint currently allows access from `0.0.0.0/0`; restrict it to trusted IP addresses before production use.
-- A single NAT Gateway is used to reduce development costs.
-
-## Project Structure
-
-```text
-infrastructure/
-├── README.md
-└── terraform/
-    ├── bootstrap/
-    ├── backend.tf
-    ├── cloudwatch.tf
-    ├── ecr.tf
-    ├── eks-cluster.tf
-    ├── iam-eks.tf
-    ├── load-balancer.tf
-    └── ...
-```
+Review the plan carefully. Changes to the node group, EKS version/add-ons, or legacy ALB/ECR resources can affect running infrastructure. Do not apply until the team confirms the expected changes and checks the existing AWS resources/state.

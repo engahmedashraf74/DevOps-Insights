@@ -5,22 +5,19 @@
 resource "aws_eks_cluster" "main" {
   name     = "${local.name_prefix}-eks"
   role_arn = aws_iam_role.eks_cluster.arn
-  version  = "1.37"
+  version  = var.cluster_version
 
-  # Control Plane Logging
   enabled_cluster_log_types = [
     "api",
     "audit",
     "authenticator"
   ]
 
-  # Authentication Configuration
   access_config {
     authentication_mode                         = "API_AND_CONFIG_MAP"
     bootstrap_cluster_creator_admin_permissions = true
   }
 
-  # Network Configuration
   vpc_config {
     subnet_ids = [
       aws_subnet.private["eu-central-1a"].id,
@@ -29,12 +26,12 @@ resource "aws_eks_cluster" "main" {
 
     endpoint_private_access = true
     endpoint_public_access  = true
-
-    public_access_cidrs = ["0.0.0.0/0"]
+    public_access_cidrs     = var.cluster_public_access_cidrs
   }
 
   tags = {
-    Name = "${local.name_prefix}-eks"
+    Name    = "${local.name_prefix}-eks"
+    Project = "OnlineBoutique"
   }
 
   depends_on = [

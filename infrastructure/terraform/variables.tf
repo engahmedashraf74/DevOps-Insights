@@ -1,10 +1,11 @@
 # Keep the existing project name prefix until the existing Terraform state is
 # migrated. Changing this value changes the EKS cluster name and other resource
 # names and can force replacement.
+# Project prefix used for Online Boutique AWS resources.
 variable "project_name" {
-  description = "Stable AWS resource-name prefix retained for the existing state"
+  description = "Online Boutique project name prefix"
   type        = string
-  default     = "apnidukaan"
+  default     = "online-boutique"
 }
 
 variable "environment" {
@@ -22,31 +23,31 @@ variable "cluster_version" {
 variable "worker_instance_type" {
   description = "EC2 instance type for EKS managed workers"
   type        = string
-  default     = "t3.medium"
+  default     = "t3.small"
 }
 
 variable "worker_desired_size" {
   description = "Desired number of EKS worker nodes"
   type        = number
-  default     = 2
+  default     = 3
 }
 
 variable "worker_min_size" {
   description = "Minimum number of EKS worker nodes"
   type        = number
-  default     = 2
+  default     = 3
 }
 
 variable "worker_max_size" {
   description = "Maximum number of EKS worker nodes"
   type        = number
-  default     = 3
+  default     = 4
 }
 
 variable "cluster_public_access_cidrs" {
   description = "CIDR ranges allowed to reach the public EKS API endpoint; set to your current public IP /32 for safer access"
   type        = list(string)
-  default     = ["0.0.0.0/0"]
+  default     = ["41.47.167.241/32"]
 }
 
 variable "vpc_cidr" {

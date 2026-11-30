@@ -1,5 +1,5 @@
 provider "aws" {
-  profile = "apnidukaan"
+  profile = "online-boutique"
 
   region = "eu-central-1"
 
@@ -9,7 +9,7 @@ provider "aws" {
 
   default_tags {
     tags = {
-      Project     = "ApniDukaan"
+      Project     = "OnlineBoutique"
       Environment = "Development"
       ManagedBy   = "Terraform"
       Team        = "DevOps"

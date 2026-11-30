@@ -4,7 +4,7 @@
 
 resource "aws_security_group" "alb" {
   name        = "${local.name_prefix}-alb-sg"
-  description = "Allow public HTTP traffic to ALB"
+  description = "Allow public HTTP traffic to Online Boutique"
   vpc_id      = aws_vpc.main.id
 
   ingress {
@@ -27,9 +27,8 @@ resource "aws_security_group" "alb" {
   }
 }
 
-
 # ==========================================
-# Allow ALB to access Kubernetes NodePorts
+# Allow ALB to access EKS worker NodePort
 # ==========================================
 
 resource "aws_vpc_security_group_ingress_rule" "alb_to_nodes" {
@@ -38,12 +37,11 @@ resource "aws_vpc_security_group_ingress_rule" "alb_to_nodes" {
   referenced_security_group_id = aws_security_group.alb.id
 
   from_port   = 30080
-  to_port     = 30081
+  to_port     = 30080
   ip_protocol = "tcp"
 
-  description = "Allow ALB traffic to Frontend and API Gateway NodePorts"
+  description = "Allow ALB traffic to Online Boutique frontend NodePort"
 }
-
 
 # ==========================================
 # Application Load Balancer
@@ -70,9 +68,8 @@ resource "aws_lb" "main" {
   }
 }
 
-
 # ==========================================
-# Frontend Target Group
+# Online Boutique Frontend Target Group
 # ==========================================
 
 resource "aws_lb_target_group" "frontend" {
@@ -86,7 +83,7 @@ resource "aws_lb_target_group" "frontend" {
     enabled             = true
     protocol            = "HTTP"
     path                = "/"
-    matcher             = "200-499"
+    matcher             = "200"
     interval            = 30
     timeout             = 5
     healthy_threshold   = 2
@@ -98,37 +95,9 @@ resource "aws_lb_target_group" "frontend" {
   }
 }
 
-
 # ==========================================
-# API Gateway Target Group
-# ==========================================
-
-resource "aws_lb_target_group" "api" {
-  name        = "${local.name_prefix}-api-tg"
-  port        = 30081
-  protocol    = "HTTP"
-  target_type = "instance"
-  vpc_id      = aws_vpc.main.id
-
-  health_check {
-    enabled             = true
-    protocol            = "HTTP"
-    path                = "/"
-    matcher             = "200-499"
-    interval            = 30
-    timeout             = 5
-    healthy_threshold   = 2
-    unhealthy_threshold = 3
-  }
-
-  tags = {
-    Name = "${local.name_prefix}-api-tg"
-  }
-}
-
-
-# ==========================================
-# HTTP Listener
+# HTTP Listener - Forward all traffic
+# to Online Boutique Frontend
 # ==========================================
 
 resource "aws_lb_listener" "http" {
@@ -142,33 +111,8 @@ resource "aws_lb_listener" "http" {
   }
 }
 
-
 # ==========================================
-# API Gateway Routing Rule
-# ==========================================
-
-resource "aws_lb_listener_rule" "api" {
-  listener_arn = aws_lb_listener.http.arn
-  priority     = 100
-
-  action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.api.arn
-  }
-
-  condition {
-    path_pattern {
-      values = [
-        "/api",
-        "/api/*"
-      ]
-    }
-  }
-}
-
-
-# ==========================================
-# Attach Node Group to Target Groups
+# Attach EKS Managed Node Group to Target Group
 # ==========================================
 
 resource "aws_autoscaling_attachment" "frontend" {
@@ -177,18 +121,11 @@ resource "aws_autoscaling_attachment" "frontend" {
   lb_target_group_arn = aws_lb_target_group.frontend.arn
 }
 
-resource "aws_autoscaling_attachment" "api" {
-  autoscaling_group_name = aws_eks_node_group.main.resources[0].autoscaling_groups[0].name
-
-  lb_target_group_arn = aws_lb_target_group.api.arn
-}
-
-
 # ==========================================
 # ALB Output
 # ==========================================
 
 output "alb_dns_name" {
-  description = "Public DNS name of ApniDukaan ALB"
+  description = "Public DNS name of Online Boutique ALB"
   value       = aws_lb.main.dns_name
 }

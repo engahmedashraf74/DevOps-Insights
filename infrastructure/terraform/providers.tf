@@ -1,7 +1,7 @@
 provider "aws" {
   # Keep the existing profile/account so Terraform continues using the
   # previously configured AWS credentials and state.
-  profile = "apnidukaan"
+  profile = "terraform-admin"
   region  = "eu-central-1"
 
   allowed_account_ids = [

@@ -17,7 +17,7 @@ resource "aws_iam_user" "jenkins" {
 
 resource "aws_iam_policy" "jenkins_ecr_push" {
   name        = "${local.name_prefix}-jenkins-ecr-push-policy"
-  description = "Allow Jenkins to push images to ApniDukaan ECR repositories"
+  description = "Allow Jenkins to push images to Online Boutique ECR repositories"
 
   policy = jsonencode({
     Version = "2012-10-17"

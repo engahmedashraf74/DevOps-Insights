@@ -1,0 +1,250 @@
+
+services:
+
+  # =========================
+  # Redis
+  # =========================
+  redis-cart:
+    image: redis:alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - boutique-network
+
+  # =========================
+  # Ad Service
+  # =========================
+  adservice:
+    image: adservice:local
+    build:
+      context: ./microservices/src/adservice
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      PORT: "9555"
+    expose:
+      - "9555"
+    networks:
+      - boutique-network
+
+  # =========================
+  # Cart Service
+  # =========================
+  cartservice:
+    image: cartservice:local
+    build:
+      context: ./microservices/src/cartservice/src
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      REDIS_ADDR: redis-cart:6379
+    depends_on:
+      redis-cart:
+        condition: service_healthy
+    expose:
+      - "7070"
+    networks:
+      - boutique-network
+
+  # =========================
+  # Checkout Service
+  # =========================
+  checkoutservice:
+    image: checkoutservice:local
+    build:
+      context: ./microservices/src/checkoutservice
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      PORT: "5050"
+      PRODUCT_CATALOG_SERVICE_ADDR: productcatalogservice:3550
+      SHIPPING_SERVICE_ADDR: shippingservice:50051
+      PAYMENT_SERVICE_ADDR: paymentservice:50051
+      EMAIL_SERVICE_ADDR: emailservice:8080
+      CURRENCY_SERVICE_ADDR: currencyservice:7000
+      CART_SERVICE_ADDR: cartservice:7070
+    depends_on:
+      - productcatalogservice
+      - shippingservice
+      - paymentservice
+      - emailservice
+      - currencyservice
+      - cartservice
+    expose:
+      - "5050"
+    networks:
+      - boutique-network
+
+  # =========================
+  # Currency Service
+  # =========================
+  currencyservice:
+    image: currencyservice:local
+    build:
+      context: ./microservices/src/currencyservice
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      PORT: "7000"
+      DISABLE_PROFILER: "1"
+    expose:
+      - "7000"
+    networks:
+      - boutique-network
+
+  # =========================
+  # Email Service
+  # =========================
+  emailservice:
+    image: emailservice:local
+    build:
+      context: ./microservices/src/emailservice
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      PORT: "8080"
+      DISABLE_PROFILER: "1"
+    expose:
+      - "8080"
+    networks:
+      - boutique-network
+
+  # =========================
+  # Payment Service
+  # =========================
+  paymentservice:
+    image: paymentservice:local
+    build:
+      context: ./microservices/src/paymentservice
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      PORT: "50051"
+      DISABLE_PROFILER: "1"
+    expose:
+      - "50051"
+    networks:
+      - boutique-network
+
+  # =========================
+  # Product Catalog Service
+  # =========================
+  productcatalogservice:
+    image: productcatalogservice:local
+    build:
+      context: ./microservices/src/productcatalogservice
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      PORT: "3550"
+      DISABLE_PROFILER: "1"
+      ENABLE_TRACING: "0"
+    expose:
+      - "3550"
+    networks:
+      - boutique-network
+
+  # =========================
+  # Recommendation Service
+  # =========================
+  recommendationservice:
+    image: recommendationservice:local
+    build:
+      context: ./microservices/src/recommendationservice
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      PORT: "8080"
+      PRODUCT_CATALOG_SERVICE_ADDR: productcatalogservice:3550
+      DISABLE_PROFILER: "1"
+      ENABLE_TRACING: "0"
+    depends_on:
+      - productcatalogservice
+    expose:
+      - "8080"
+    networks:
+      - boutique-network
+
+  # =========================
+  # Shipping Service
+  # =========================
+  shippingservice:
+    image: shippingservice:local
+    build:
+      context: ./microservices/src/shippingservice
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      PORT: "50051"
+      DISABLE_PROFILER: "1"
+    expose:
+      - "50051"
+    networks:
+      - boutique-network
+
+  # =========================
+  # Frontend
+  # =========================
+  frontend:
+    image: frontend:local
+    build:
+      context: ./microservices/src/frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      PORT: "8080"
+      PRODUCT_CATALOG_SERVICE_ADDR: productcatalogservice:3550
+      CURRENCY_SERVICE_ADDR: currencyservice:7000
+      CART_SERVICE_ADDR: cartservice:7070
+      RECOMMENDATION_SERVICE_ADDR: recommendationservice:8080
+      SHIPPING_SERVICE_ADDR: shippingservice:50051
+      CHECKOUT_SERVICE_ADDR: checkoutservice:5050
+      AD_SERVICE_ADDR: adservice:9555
+      ENABLE_PROFILER: "0"
+    depends_on:
+      - productcatalogservice
+      - currencyservice
+      - cartservice
+      - recommendationservice
+      - shippingservice
+      - checkoutservice
+      - adservice
+    ports:
+      - "8080:8080"
+    networks:
+      - boutique-network
+
+  # =========================
+  # Load Generator
+  # =========================
+  loadgenerator:
+    image: loadgenerator:local
+    build:
+      context: ./microservices/src/loadgenerator
+      dockerfile: Dockerfile
+    profiles:
+      - loadtest
+    restart: "no"
+    environment:
+      FRONTEND_ADDR: frontend:8080
+      USERS: "10"
+      RATE: "1"
+    depends_on:
+      - frontend
+    networks:
+      - boutique-network
+
+volumes:
+  redis-data:
+
+networks:
+  boutique-network:
+    driver: bridge

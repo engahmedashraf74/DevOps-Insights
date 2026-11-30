@@ -1,47 +1,36 @@
-# Copyright 2024 Google LLC
-#
-# Licensed under the Apache License, Version 2.0 (the "License");
-# you may not use this file except in compliance with the License.
-# You may obtain a copy of the License at
-#
-#      https://www.apache.org/licenses/LICENSE-2.0
-#
-# Unless required by applicable law or agreed to in writing, software
-# distributed under the License is distributed on an "AS IS" BASIS,
-# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-# See the License for the specific language governing permissions and
-# limitations under the License.
 
-# Define a default value so it's not empty if the builder fails to provide it
-ARG BUILDPLATFORM=linux/amd64
+FROM python:3.12-slim AS builder
 
-FROM --platform=$BUILDPLATFORM python:3.14.7-slim@sha256:cad9a2c871761c413caa6fdd6441c783451e740a48aaeba60ae62a8b53525ef6 AS base
+WORKDIR /app
 
-FROM base AS builder
+ENV VIRTUAL_ENV=/opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
 
-RUN apt-get -qq update \
-    && apt-get install -y --no-install-recommends g++ \
-    && rm -rf /var/lib/apt/lists/*
+RUN python -m venv $VIRTUAL_ENV
 
-# get packages
-COPY requirements.txt .
-RUN pip install -r requirements.txt
+COPY requirements.txt ./
 
-FROM base
-# Enable unbuffered logging
+RUN pip install --no-cache-dir -r requirements.txt
+
+
+FROM python:3.12-slim AS runtime
+
+WORKDIR /app
+
+ENV VIRTUAL_ENV=/opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
-# get packages
-WORKDIR /shoppingassistantservice
+RUN groupadd --gid 1000 app \
+    && useradd --uid 1000 --gid 1000 --no-create-home app
 
-# Grab packages from builder
-COPY --from=builder /usr/local/lib/python3.14/ /usr/local/lib/python3.14/
+COPY --from=builder /opt/venv /opt/venv
 
-# Add the application
-COPY . .
+COPY --chown=1000:1000 shoppingassistantservice.py ./
 
-# set listen port
-ENV PORT="8080"
+USER 1000:1000
+
 EXPOSE 8080
 
 ENTRYPOINT ["python", "shoppingassistantservice.py"]

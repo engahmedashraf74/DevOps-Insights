@@ -1,11 +1,10 @@
+
 package main
 
 import (
-	"net/http"
 	"os"
 	"time"
 
-	"cloud.google.com/go/compute/metadata"
 	"github.com/sirupsen/logrus"
 )
 
@@ -14,9 +13,7 @@ var log *logrus.Logger
 
 func init() {
 	initializeLogger()
-	// Use a goroutine to ensure loadDeploymentDetails()'s GCP API
-	// calls don't block non-GCP deployments. See issue #685.
-	go loadDeploymentDetails()
+	loadDeploymentDetails()
 }
 
 func initializeLogger() {
@@ -34,31 +31,23 @@ func initializeLogger() {
 }
 
 func loadDeploymentDetails() {
-	deploymentDetailsMap = make(map[string]string)
-	var metaServerClient = metadata.NewClient(&http.Client{})
-
 	podHostname, err := os.Hostname()
 	if err != nil {
-		log.Error("Failed to fetch the hostname for the Pod", err)
+		log.Errorf("Failed to fetch hostname: %v", err)
 	}
 
-	podCluster, err := metaServerClient.InstanceAttributeValue("cluster-name")
-	if err != nil {
-		log.Error("Failed to fetch the name of the cluster in which the pod is running", err)
-	}
+	podCluster := os.Getenv("CLUSTER_NAME")
+	podZone := os.Getenv("AWS_AVAILABILITY_ZONE")
 
-	podZone, err := metaServerClient.Zone()
-	if err != nil {
-		log.Error("Failed to fetch the Zone of the node where the pod is scheduled", err)
+	deploymentDetailsMap = map[string]string{
+		"HOSTNAME":    podHostname,
+		"CLUSTERNAME": podCluster,
+		"ZONE":        podZone,
 	}
-
-	deploymentDetailsMap["HOSTNAME"] = podHostname
-	deploymentDetailsMap["CLUSTERNAME"] = podCluster
-	deploymentDetailsMap["ZONE"] = podZone
 
 	log.WithFields(logrus.Fields{
 		"cluster":  podCluster,
 		"zone":     podZone,
 		"hostname": podHostname,
-	}).Debug("Loaded deployment details")
+	}).Debug("Loaded AWS deployment details")
 }

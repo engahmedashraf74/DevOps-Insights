@@ -1,45 +1,43 @@
-# Copyright 2020 Google LLC
-#
-# Licensed under the Apache License, Version 2.0 (the "License");
-# you may not use this file except in compliance with the License.
-# You may obtain a copy of the License at
-#
-#      http://www.apache.org/licenses/LICENSE-2.0
-#
-# Unless required by applicable law or agreed to in writing, software
-# distributed under the License is distributed on an "AS IS" BASIS,
-# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-# See the License for the specific language governing permissions and
-# limitations under the License.
 
-# Define a default value so it's not empty if the builder fails to provide it
-ARG BUILDPLATFORM=linux/amd64
 
-FROM --platform=$BUILDPLATFORM node:24.20.0-alpine@sha256:e67514e5d0f6c46656005e1b693b2ec9d52e80b641307de684d4a015ba7a4eaf AS builder
+# Stage 1: Build
+FROM node:22-bookworm-slim AS builder
 
-# Some packages (e.g. @google-cloud/profiler) require additional
-# deps for post-install scripts
-RUN apk add --update --no-cache \
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
     python3 \
     make \
-    g++
+    g++ \
+    && rm -rf /var/lib/apt/lists/*
 
-WORKDIR /usr/src/app
+ENV PYTHON=/usr/bin/python3
 
-COPY package*.json ./
+COPY package.json package-lock.json ./
 
-RUN npm install --only=production
+RUN npm ci --omit=dev
 
-FROM alpine:3.24.1@sha256:28bd5fe8b56d1bd048e5babf5b10710ebe0bae67db86916198a6eec434943f8b
+COPY server.js ./
+COPY proto/ ./proto/
+COPY data/ ./data/
 
-RUN apk add --no-cache nodejs
 
-WORKDIR /usr/src/app
+# Stage 2: Runtime
+FROM node:22-bookworm-slim AS runtime
 
-COPY --from=builder /usr/src/app/node_modules ./node_modules
+WORKDIR /app
 
-COPY . .
+ENV NODE_ENV=production
+ENV PORT=7000
+ENV DISABLE_PROFILER=1
+
+COPY --from=builder --chown=1000:1000 /app/node_modules/ ./node_modules/
+COPY --from=builder --chown=1000:1000 /app/server.js ./
+COPY --from=builder --chown=1000:1000 /app/proto/ ./proto/
+COPY --from=builder --chown=1000:1000 /app/data/ ./data/
+
+USER 1000:1000
 
 EXPOSE 7000
 
-ENTRYPOINT [ "node", "server.js" ]
+CMD ["node", "server.js"]

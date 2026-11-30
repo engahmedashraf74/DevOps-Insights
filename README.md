@@ -70,3 +70,7 @@ Docker • Kubernetes (EKS) • AWS  • Terraform • Jenkins • ArgoCD • Pr
 - **Week 3:** Jenkins pipelines, Kubernetes manifests
 - **Week 4:** ArgoCD, auto-scaling, rollback
 - **Week 5:** Monitoring, testing, documentation, delivery
+
+## 📚 Project Documentation
+- [Jenkins CI Pipeline](Jenkins/README.md)
+- [Architecture Diagram](docs/architecture.md)

@@ -55,4 +55,7 @@ This is required because the Dockerfile copies `cartservice.csproj` and `protos/
 4. If `aws` is not found, install AWS CLI and ensure it is available in the Jenkins service PATH.
 5. If an ECR push is denied, verify the `aws-ecr-credentials` IAM user has ECR push permissions for all service repositories.
 
-See [the architecture diagram](../docs/architecture.md) for the CI/CD and deployment flow.
+## Files in this folder
+
+- [Jenkinsfile](Jenkinsfile) — the exact pipeline script used for the successful Jenkins build. The Jenkins job currently uses **Pipeline script** pasted in the Jenkins UI; this file is a version-controlled copy for documentation and reuse.
+- [Architecture diagram](architecture.md) — Mermaid diagram of the CI and AWS architecture.

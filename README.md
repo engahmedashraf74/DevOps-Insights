@@ -72,5 +72,4 @@ Docker • Kubernetes (EKS) • AWS  • Terraform • Jenkins • ArgoCD • Pr
 - **Week 5:** Monitoring, testing, documentation, delivery
 
 ## 📚 Project Documentation
-- [Jenkins CI Pipeline](Jenkins/README.md)
-- [Architecture Diagram](docs/architecture.md)
+- [Jenkins CI folder (pipeline, README, architecture)](Jenkins/)

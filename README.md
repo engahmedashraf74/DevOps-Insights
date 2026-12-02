@@ -25,7 +25,7 @@ The team will validate each infrastructure and deployment stage, expose the appl
 
 ## Target architecture
 
-This diagram represents the **agreed target architecture**. Components will be considered complete only after they are deployed and verified.
+<img width="1752" height="897" alt="image" src="https://github.com/user-attachments/assets/ff682303-ae3d-4ad8-8418-b04e6aa859ef" />
 
 ```mermaid
 flowchart LR

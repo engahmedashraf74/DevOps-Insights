@@ -27,48 +27,7 @@ The team will validate each infrastructure and deployment stage, expose the appl
 
 <img width="1752" height="897" alt="image" src="https://github.com/user-attachments/assets/ff682303-ae3d-4ad8-8418-b04e6aa859ef" />
 
-```mermaid
-flowchart LR
-    Dev[Developers] --> GitHub[GitHub<br/>Application code + Kubernetes manifests]
 
-    GitHub --> Jenkins
-    subgraph CI["CI — Dedicated EC2"]
-        Jenkins[Jenkins Pipeline] --> Checkout[Checkout and test]
-        Checkout --> Docker[Docker Engine<br/>Build service images]
-    end
-    Docker --> ECR[Amazon ECR<br/>Private image registry]
-    Jenkins -. "Update image tags in Git" .-> GitHub
-
-    GitHub --> Argo[Argo CD<br/>GitOps sync]
-    Argo --> EKS
-
-    User[User / Browser] --> ALB[Public Application Load Balancer<br/>HTTP 80 / HTTPS 443]
-    ALB --> Frontend[Frontend Service]
-
-    subgraph AWS["AWS — eu-central-1"]
-      subgraph VPC["VPC — 3 Availability Zones"]
-        subgraph Public["Public subnets"]
-          ALB
-        end
-        subgraph Private["Private application subnets"]
-          subgraph EKS["Amazon EKS — AWS-managed control plane"]
-            subgraph Nodes["Managed EC2 node group — 3 worker nodes"]
-              Frontend
-              Other[Other microservice Pods]
-            end
-          end
-        end
-      end
-      Jenkins
-      ECR
-      State[S3 — Terraform remote state]
-      CW[CloudWatch — logs and metrics]
-    end
-
-    ECR -->|Pull container images| Nodes
-    Frontend --> Other
-    Nodes --> CW
-```
 
 ## Architecture components
 

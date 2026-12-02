@@ -1,8 +1,21 @@
 # Online Boutique — AWS DevOps Automation Platform
 
+
 > **Project type:** Microservices-based e-commerce application  
 > **Instructor:** Mohamed Rahim  
 > **Region:** AWS Europe (Frankfurt), `eu-central-1`
+
+## Project team
+
+| Role | Name |
+|---|---|
+| Team member | Ahmed Ashraf |
+| Team member | Mohamed Abu Elhassan |
+| Team member | Ahmed Osama |
+| Team member | Ahmed Hossam |
+| Team member | Nada Wael |
+
+**Instructor:** Mohamed Rahim
 
 ## Project objective
 

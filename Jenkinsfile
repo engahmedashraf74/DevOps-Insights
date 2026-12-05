@@ -49,7 +49,7 @@ pipeline {
             }
         }
 
-        stage('Login to Amazon ECR') {
+        stage('Build and Push Microservices') {
             steps {
                 withCredentials([usernamePassword(
                     credentialsId: 'aws-ecr-credentials',
@@ -62,17 +62,7 @@ pipeline {
                         aws ecr get-login-password --region "$AWS_REGION" |
                           docker login --username AWS --password-stdin "$ECR_REGISTRY"
                     '''
-                }
-            }
-        }
 
-        stage('Build and Push Microservices') {
-            steps {
-                withCredentials([usernamePassword(
-                    credentialsId: 'aws-ecr-credentials',
-                    usernameVariable: 'AWS_ACCESS_KEY_ID',
-                    passwordVariable: 'AWS_SECRET_ACCESS_KEY'
-                )]) {
                     script {
                         def services = [
                             [name: 'adservice',             context: 'microservices/src/adservice'],

@@ -58,54 +58,53 @@ pipeline {
                 )]) {
                     sh '''
                         set -eu
+
+                        # Keep Docker login and all pushes on the same temporary Docker config.
                         export AWS_DEFAULT_REGION="$AWS_REGION"
+                        export DOCKER_CONFIG="$WORKSPACE/.docker-ecr"
+                        mkdir -p "$DOCKER_CONFIG"
+                        trap 'docker logout "$ECR_REGISTRY" >/dev/null 2>&1 || true; rm -rf "$DOCKER_CONFIG"' EXIT
+
+                        echo "Logging in to Amazon ECR..."
                         aws ecr get-login-password --region "$AWS_REGION" |
                           docker login --username AWS --password-stdin "$ECR_REGISTRY"
+
+                        echo "Verifying Docker authentication..."
+                        test -s "$DOCKER_CONFIG/config.json"
+
+                        while IFS='|' read -r SERVICE_NAME SERVICE_CONTEXT; do
+                            [ -n "$SERVICE_NAME" ] || continue
+                            echo "Building $SERVICE_NAME..."
+                            docker build \
+                              -f "$SERVICE_CONTEXT/Dockerfile" \
+                              -t "$ECR_REGISTRY/$ECR_REPOSITORY/$SERVICE_NAME:$IMAGE_TAG" \
+                              -t "$ECR_REGISTRY/$ECR_REPOSITORY/$SERVICE_NAME:latest" \
+                              "$SERVICE_CONTEXT"
+
+                            echo "Pushing $SERVICE_NAME:$IMAGE_TAG..."
+                            docker push "$ECR_REGISTRY/$ECR_REPOSITORY/$SERVICE_NAME:$IMAGE_TAG"
+
+                            echo "Pushing $SERVICE_NAME:latest..."
+                            docker push "$ECR_REGISTRY/$ECR_REPOSITORY/$SERVICE_NAME:latest"
+                        done <<'SERVICES'
+adservice|microservices/src/adservice
+cartservice|microservices/src/cartservice/src
+checkoutservice|microservices/src/checkoutservice
+currencyservice|microservices/src/currencyservice
+emailservice|microservices/src/emailservice
+frontend|microservices/src/frontend
+paymentservice|microservices/src/paymentservice
+productcatalogservice|microservices/src/productcatalogservice
+recommendationservice|microservices/src/recommendationservice
+shippingservice|microservices/src/shippingservice
+SERVICES
                     '''
-
-                    script {
-                        def services = [
-                            [name: 'adservice',             context: 'microservices/src/adservice'],
-                            [name: 'cartservice',           context: 'microservices/src/cartservice/src'],
-                            [name: 'checkoutservice',       context: 'microservices/src/checkoutservice'],
-                            [name: 'currencyservice',       context: 'microservices/src/currencyservice'],
-                            [name: 'emailservice',          context: 'microservices/src/emailservice'],
-                            [name: 'frontend',              context: 'microservices/src/frontend'],
-                            [name: 'paymentservice',        context: 'microservices/src/paymentservice'],
-                            [name: 'productcatalogservice', context: 'microservices/src/productcatalogservice'],
-                            [name: 'recommendationservice', context: 'microservices/src/recommendationservice'],
-                            [name: 'shippingservice',       context: 'microservices/src/shippingservice']
-                        ]
-
-                        for (service in services) {
-                            withEnv([
-                                "SERVICE_NAME=${service.name}",
-                                "SERVICE_CONTEXT=${service.context}"
-                            ]) {
-                                sh '''
-                                    set -eu
-                                    echo "Building $SERVICE_NAME..."
-                                    docker build \
-                                      -f "$SERVICE_CONTEXT/Dockerfile" \
-                                      -t "$ECR_REGISTRY/$ECR_REPOSITORY/$SERVICE_NAME:$IMAGE_TAG" \
-                                      -t "$ECR_REGISTRY/$ECR_REPOSITORY/$SERVICE_NAME:latest" \
-                                      "$SERVICE_CONTEXT"
-
-                                    docker push "$ECR_REGISTRY/$ECR_REPOSITORY/$SERVICE_NAME:$IMAGE_TAG"
-                                    docker push "$ECR_REGISTRY/$ECR_REPOSITORY/$SERVICE_NAME:latest"
-                                '''
-                            }
-                        }
-                    }
                 }
             }
         }
     }
 
     post {
-        always {
-            sh 'docker logout "$ECR_REGISTRY" || true'
-        }
         success {
             echo "All 10 Online Boutique images were pushed to Amazon ECR."
             echo "Image tag: ${env.IMAGE_TAG}"

@@ -441,6 +441,11 @@ func (fe *frontendServer) getProductByID(w http.ResponseWriter, r *http.Request)
 
 func (fe *frontendServer) chatBotHandler(w http.ResponseWriter, r *http.Request) {
 	log := r.Context().Value(ctxKeyLog{}).(logrus.FieldLogger)
+	if !assistantEnabled {
+		http.Error(w, "Shopping Assistant is disabled", http.StatusServiceUnavailable)
+		return
+	}
+
 	type Response struct {
 		Message string `json:"message"`
 	}

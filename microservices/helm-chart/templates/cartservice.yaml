@@ -77,11 +77,7 @@ spec:
         ports:
         - containerPort: 7070
         env:
-        {{- if eq .Values.cartDatabase.type "spanner" }}
-        - name: SPANNER_CONNECTION_STRING
-        {{- else }}
         - name: REDIS_ADDR
-        {{- end }}
           value: {{ .Values.cartDatabase.connectionString | quote }}
         resources:
           {{- toYaml .Values.cartService.resources | nindent 10 }}

@@ -1,38 +1,39 @@
-# Helm chart for Online Boutique
+# Online Boutique Helm Chart (AWS EKS)
 
-If you'd like to deploy Online Boutique via its Helm chart, you could leverage the following instructions.
+This chart deploys the Online Boutique microservices to a Kubernetes cluster. The project is configured to use Amazon ECR in `eu-central-1`.
 
-**Warning:** Online Boutique's Helm chart is currently experimental. If you have feedback or run into issues, let us know inside [GitHub Issue #1319](https://github.com/GoogleCloudPlatform/microservices-demo/issues/1319) or by creating a [new GitHub Issue](https://github.com/GoogleCloudPlatform/microservices-demo/issues/new/choose).
+## Prerequisites
 
-Deploy the default setup of Online Boutique:
-```sh
-helm upgrade onlineboutique oci://us-docker.pkg.dev/online-boutique-ci/charts/onlineboutique \
-    --install
+- Kubernetes cluster (for example, Amazon EKS)
+- Helm 3
+- Access to the project's Amazon ECR repositories
+
+## Install
+
+From the repository root:
+
+```bash
+helm upgrade --install onlineboutique ./microservices/helm-chart \
+  --namespace onlineboutique \
+  --create-namespace \
+  --set images.repository=661609780585.dkr.ecr.eu-central-1.amazonaws.com/online-boutique \
+  --set frontend.platform=aws
 ```
 
-Deploy advanced scenario of Online Boutique:
-```sh
-helm upgrade onlineboutique oci://us-docker.pkg.dev/online-boutique-ci/charts/onlineboutique \
-    --install \
-    --create-namespace \
-    --set images.repository=us-docker.pkg.dev/my-project/microservices-demo \
-    --set frontend.externalService=false \
-    --set redis.create=false \
-    --set cartservice.database.type=spanner \
-    --set cartservice.database.connectionString=projects/my-project/instances/onlineboutique/databases/carts \
-    --set serviceAccounts.create=true \
-    --set authorizationPolicies.create=true \
-    --set networkPolicies.create=true \
-    --set sidecars.create=true \
-    --set frontend.virtualService.create=true \
-    --set 'serviceAccounts.annotations.iam\.gke\.io/gcp-service-account=spanner-db-user@my-project.iam.gserviceaccount.com' \
-    --set serviceAccounts.annotationsOnlyForCartservice=true \
-    -n onlineboutique
+Make sure the application images have been built and pushed to ECR before installing the chart.
+
+## Configuration
+
+Review [values.yaml](./values.yaml) to customize service resources, service accounts, network policies, Istio options, and Redis. The cart service is configured to use Redis. Google Cloud-specific integrations are not part of this AWS deployment.
+
+## Upgrade
+
+```bash
+helm upgrade onlineboutique ./microservices/helm-chart --namespace onlineboutique
 ```
 
-For the full list of configurations, see [values.yaml](./values.yaml).
+## Uninstall
 
-You could also find advanced scenarios with these blogs below:
-- [Online Boutique sample’s Helm chart, to simplify the setup of advanced and secured scenarios with Service Mesh and GitOps](https://medium.com/google-cloud/246119e46d53)
-- [gRPC health probes with Kubernetes 1.24+](https://medium.com/google-cloud/b5bd26253a4c)
-- [Use Google Cloud Spanner with the Online Boutique sample](https://medium.com/google-cloud/f7248e077339)
+```bash
+helm uninstall onlineboutique --namespace onlineboutique
+```

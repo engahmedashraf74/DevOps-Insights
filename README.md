@@ -1,72 +1,78 @@
-# DevOps-Insights
+# Online Boutique — AWS DevOps Automation Platform
 
-> 📎 Project Name : E-Commerce Platform
-> 
-> 📌 Project Overview: Microservices Project
-> 
-> 👥 Team Members:
-> 
-> 1- Ahmed Ashraf
-> 
-> 2- Mohamed Abu Elhassan
-> 
-> 3- Ahmed Osama
-> 
-> 4- Ahmed Hossam
-> 
-> 5- Nada Wael
-> 
-> 📎🎓 Instructor: Mohamed Rahim
-> 
-> 🎯 Project Objectives:
-> 
-> Build an e-commerce platform using a microservices architecture
-> Containerize all services with Docker
-> Automate build and deployment using CI/CD (Jenkins, ArgoCD)
-> Provision AWS infrastructure (EKS, ECR) with Terraform
-> Monitor the system using Prometheus and Grafana
-> 📦 Project Scope :  microservices (web, database, payment, search), CI/CD pipelines, Kubernetes deployment with auto-scaling, monitoring and alerts
-> 
-> 📅 Project Plan (5 Weeks)
-> Week 1: Planning, microservices, Dockerfiles
-> Week 2: Terraform, AWS (EKS, ECR)
-> Week 3: Jenkins pipelines, Kubernetes manifests
-> Week 4: ArgoCD, auto-scaling, rollback
-- Week 5: Monitoring, testing, documentation, delivery
-## 📌 Project Name
-E-Commerce Platform
 
-## 📖 Project Overview
-A microservices-based e-commerce platform (web, database, payment, search) deployed on AWS using a full DevOps workflow: containerization, CI/CD, Infrastructure as Code, GitOps, and monitoring.
+> **Project type:** Microservices-based e-commerce application  
+> **Instructor:** Mohamed Rahim  
+> **Region:** AWS Europe (Frankfurt), `eu-central-1`
 
-## 👥 Team Members
-1. Ahmed Ashraf
-2. Mohamed Abu Elhassan
-3. Ahmed Osama
-4. Ahmed Hossam
-5. Nada Wael
+## Project team
 
-## 🎓 Instructor
-Bakr Yousre
+| Role | Name |
+|---|---|
+| Team member | Ahmed Ashraf |
+| Team member | Mohamed Abu Elhassan |
+| Team member | Ahmed Osama |
+| Team member | Ahmed Hossam |
+| Team member | Nada Wael |
 
-## 🎯 Project Objectives
-- Build an e-commerce platform using a microservices architecture
-- Containerize all services with Docker
-- Automate build and deployment using CI/CD (Jenkins, ArgoCD)
-- Provision AWS infrastructure (EKS, ECR) with Terraform
-- Monitor the system using Prometheus and Grafana
+**Instructor:** Mohamed Rahim
 
-## 📦 Project Scope
-**In scope:** microservices (web, database, payment, search), CI/CD pipelines, Kubernetes deployment with auto-scaling, monitoring and alerts
+## Project objective
 
-**Out of scope:** real payment gateway integration, advanced frontend design, AI features
+The objective of this project is to build and demonstrate a reliable, repeatable DevOps delivery workflow for the Online Boutique microservices application on AWS. We will containerize the services with Docker, automate build and test steps with Jenkins, store versioned container images in Amazon ECR, provision cloud infrastructure using Terraform, and deploy the application to Amazon EKS using Kubernetes and GitOps with Argo CD.
 
-## 🛠️ Tools & Technologies
-Docker • Kubernetes (EKS) • AWS  • Terraform • Jenkins • ArgoCD • Prometheus • Grafana • Git
+The team will validate each infrastructure and deployment stage, expose the application securely through an Application Load Balancer, and demonstrate the running application and the CI/CD flow.
 
-## 📅 Project Plan (5 Weeks)
-- **Week 1:** Planning, microservices, Dockerfiles
-- **Week 2:** Terraform, AWS (EKS, ECR)
-- **Week 3:** Jenkins pipelines, Kubernetes manifests
-- **Week 4:** ArgoCD, auto-scaling, rollback
-- **Week 5:** Monitoring, testing, documentation, delivery
+## Target architecture
+
+<img width="1752" height="897" alt="image" src="https://github.com/user-attachments/assets/ff682303-ae3d-4ad8-8418-b04e6aa859ef" />
+
+
+
+## Architecture components
+
+- **Jenkins EC2:** a dedicated server, separate from the EKS worker nodes, for CI jobs.
+- **Docker:** Docker Engine on Jenkins builds container images from each service's Dockerfile. Docker Compose can be used for local development/testing; it is not the production orchestrator.
+- **Amazon ECR:** private registry that stores the service images built by Jenkins.
+- **Amazon EKS:** AWS-managed Kubernetes control plane with a managed EC2 worker node group (3 nodes) in private subnets across 3 Availability Zones.
+- **Kubernetes:** schedules the microservice Pods on the worker nodes. EKS nodes use a container runtime such as containerd; Docker Engine is not required on the nodes.
+- **Application Load Balancer:** public entry point; forwards user traffic to the frontend service.
+- **Argo CD:** watches Kubernetes manifests in Git and synchronizes the desired deployment state to EKS.
+- **Terraform:** provisions the AWS infrastructure as code.
+- **Amazon S3:** stores the Terraform remote state with versioning and encryption.
+- **CloudWatch:** centralized logs and metrics.
+- **IAM and Security Groups:** control permissions and network access.
+
+## CI/CD and deployment flow
+
+1. Developers push application changes to GitHub.
+2. Jenkins checks out the code and runs the configured tests.
+3. Docker builds a separate image for each microservice.
+4. Jenkins pushes the images to Amazon ECR with versioned tags.
+5. The deployment image tags are updated in the Kubernetes manifests in Git.
+6. Argo CD detects the Git change and synchronizes the manifests to EKS.
+7. EKS worker nodes pull the images from ECR and run the services as Pods.
+8. Users access the application through the public ALB endpoint.
+
+## Application microservices
+
+The application includes 11 services:
+
+`adservice`, `cartservice`, `checkoutservice`, `currencyservice`, `emailservice`, `frontend`, `loadgenerator`, `paymentservice`, `productcatalogservice`, `recommendationservice`, and `shippingservice`.
+
+## Scope and deliverables
+
+- Terraform-managed AWS network and compute resources.
+- Jenkins CI pipeline with Docker image build and ECR push.
+- Kubernetes deployment on EKS.
+- GitOps deployment synchronization with Argo CD.
+- Public application access through an ALB.
+- Basic operational validation using Kubernetes status and CloudWatch logs/metrics.
+- Architecture documentation and a live project demonstration.
+
+## Repository structure
+
+- `microservices/` — application source code and the application's original service files, including Dockerfiles.
+- `README.md` — project objective, agreed architecture, and delivery flow.
+
+The repository is being reset to the application and this architecture overview. Infrastructure and CI/CD implementation will be added back in reviewed, separate steps as the project is rebuilt.

@@ -88,18 +88,23 @@ pipeline {
                         ]
 
                         for (service in services) {
-                            sh """
-                                set -eu
-                                echo "Building ${service.name}..."
-                                docker build \\
-                                  -f "${service.context}/Dockerfile" \\
-                                  -t "\\$ECR_REGISTRY/\\$ECR_REPOSITORY/${service.name}:\\$IMAGE_TAG" \\
-                                  -t "\\$ECR_REGISTRY/\\$ECR_REPOSITORY/${service.name}:latest" \\
-                                  "${service.context}"
+                            withEnv([
+                                "SERVICE_NAME=${service.name}",
+                                "SERVICE_CONTEXT=${service.context}"
+                            ]) {
+                                sh '''
+                                    set -eu
+                                    echo "Building $SERVICE_NAME..."
+                                    docker build \
+                                      -f "$SERVICE_CONTEXT/Dockerfile" \
+                                      -t "$ECR_REGISTRY/$ECR_REPOSITORY/$SERVICE_NAME:$IMAGE_TAG" \
+                                      -t "$ECR_REGISTRY/$ECR_REPOSITORY/$SERVICE_NAME:latest" \
+                                      "$SERVICE_CONTEXT"
 
-                                docker push "\\$ECR_REGISTRY/\\$ECR_REPOSITORY/${service.name}:\\$IMAGE_TAG"
-                                docker push "\\$ECR_REGISTRY/\\$ECR_REPOSITORY/${service.name}:latest"
-                            """
+                                    docker push "$ECR_REGISTRY/$ECR_REPOSITORY/$SERVICE_NAME:$IMAGE_TAG"
+                                    docker push "$ECR_REGISTRY/$ECR_REPOSITORY/$SERVICE_NAME:latest"
+                                '''
+                            }
                         }
                     }
                 }

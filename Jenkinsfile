@@ -166,8 +166,8 @@ SERVICES
                         cat > "$ASKPASS" <<'ASKPASS_SCRIPT'
 #!/bin/sh
 case "$1" in
-    *Username*) printf '%s\\n' "$GIT_USERNAME" ;;
-    *Password*) printf '%s\\n' "$GIT_TOKEN" ;;
+    *Username*) printf '%s\n' "$GIT_USERNAME" ;;
+    *Password*) printf '%s\n' "$GIT_TOKEN" ;;
     *) exit 1 ;;
 esac
 ASKPASS_SCRIPT

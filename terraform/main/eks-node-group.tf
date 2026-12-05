@@ -9,7 +9,7 @@ resource "aws_eks_node_group" "main" {
     aws_subnet.private_b.id
   ]
 
-  instance_types = ["t3.small"]
+  instance_types = ["m7i-flex.large"]
   capacity_type  = "ON_DEMAND"
   disk_size      = 20
 

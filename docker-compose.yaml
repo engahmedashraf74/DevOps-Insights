@@ -1,5 +1,4 @@
 
-
 services:
 
   # =========================
@@ -24,7 +23,7 @@ services:
   # Ad Service
   # =========================
   adservice:
-    image: muhammedhassan21/adservice:latest
+    image: adservice:local
     build:
       context: ./microservices/src/adservice
       dockerfile: Dockerfile
@@ -40,7 +39,7 @@ services:
   # Cart Service
   # =========================
   cartservice:
-    image: muhammedhassan21/cartservice:latest
+    image: cartservice:local
     build:
       context: ./microservices/src/cartservice/src
       dockerfile: Dockerfile
@@ -59,7 +58,7 @@ services:
   # Checkout Service
   # =========================
   checkoutservice:
-    image: muhammedhassan21/checkoutservice:latest
+    image: checkoutservice:local
     build:
       context: ./microservices/src/checkoutservice
       dockerfile: Dockerfile
@@ -88,7 +87,7 @@ services:
   # Currency Service
   # =========================
   currencyservice:
-    image: muhammedhassan21/currencyservice:latest
+    image: currencyservice:local
     build:
       context: ./microservices/src/currencyservice
       dockerfile: Dockerfile
@@ -105,7 +104,7 @@ services:
   # Email Service
   # =========================
   emailservice:
-    image: muhammedhassan21/emailservice:latest
+    image: emailservice:local
     build:
       context: ./microservices/src/emailservice
       dockerfile: Dockerfile
@@ -122,7 +121,7 @@ services:
   # Payment Service
   # =========================
   paymentservice:
-    image: muhammedhassan21/paymentservice:latest
+    image: paymentservice:local
     build:
       context: ./microservices/src/paymentservice
       dockerfile: Dockerfile
@@ -139,7 +138,7 @@ services:
   # Product Catalog Service
   # =========================
   productcatalogservice:
-    image: muhammedhassan21/productcatalogservice:latest
+    image: productcatalogservice:local
     build:
       context: ./microservices/src/productcatalogservice
       dockerfile: Dockerfile
@@ -157,7 +156,7 @@ services:
   # Recommendation Service
   # =========================
   recommendationservice:
-    image: muhammedhassan21/recommendationservice:latest
+    image: recommendationservice:local
     build:
       context: ./microservices/src/recommendationservice
       dockerfile: Dockerfile
@@ -178,7 +177,7 @@ services:
   # Shipping Service
   # =========================
   shippingservice:
-    image: muhammedhassan21/shippingservice:latest
+    image: shippingservice:local
     build:
       context: ./microservices/src/shippingservice
       dockerfile: Dockerfile
@@ -195,7 +194,7 @@ services:
   # Frontend
   # =========================
   frontend:
-    image: muhammedhassan21/frontend:latest
+    image: frontend:local
     build:
       context: ./microservices/src/frontend
       dockerfile: Dockerfile
@@ -227,7 +226,7 @@ services:
   # Load Generator
   # =========================
   loadgenerator:
-    image: muhammedhassan21/loadgenerator:latest
+    image: loadgenerator:local
     build:
       context: ./microservices/src/loadgenerator
       dockerfile: Dockerfile

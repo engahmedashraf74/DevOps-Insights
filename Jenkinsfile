@@ -75,30 +75,30 @@ pipeline {
                 )]) {
                     script {
                         def services = [
-                            [name: 'adservice',                context: 'microservices/src/adservice'],
-                            [name: 'cartservice',              context: 'microservices/src/cartservice/src'],
-                            [name: 'checkoutservice',          context: 'microservices/src/checkoutservice'],
-                            [name: 'currencyservice',          context: 'microservices/src/currencyservice'],
-                            [name: 'emailservice',             context: 'microservices/src/emailservice'],
-                            [name: 'frontend',                 context: 'microservices/src/frontend'],
-                            [name: 'paymentservice',           context: 'microservices/src/paymentservice'],
-                            [name: 'productcatalogservice',    context: 'microservices/src/productcatalogservice'],
-                            [name: 'recommendationservice',    context: 'microservices/src/recommendationservice'],
-                            [name: 'shippingservice',          context: 'microservices/src/shippingservice']
+                            [name: 'adservice',             context: 'microservices/src/adservice'],
+                            [name: 'cartservice',           context: 'microservices/src/cartservice/src'],
+                            [name: 'checkoutservice',       context: 'microservices/src/checkoutservice'],
+                            [name: 'currencyservice',       context: 'microservices/src/currencyservice'],
+                            [name: 'emailservice',          context: 'microservices/src/emailservice'],
+                            [name: 'frontend',              context: 'microservices/src/frontend'],
+                            [name: 'paymentservice',        context: 'microservices/src/paymentservice'],
+                            [name: 'productcatalogservice', context: 'microservices/src/productcatalogservice'],
+                            [name: 'recommendationservice', context: 'microservices/src/recommendationservice'],
+                            [name: 'shippingservice',       context: 'microservices/src/shippingservice']
                         ]
 
                         for (service in services) {
                             sh """
                                 set -eu
                                 echo "Building ${service.name}..."
-                                docker build \
-                                  -f "${service.context}/Dockerfile" \
-                                  -t "$ECR_REGISTRY/$ECR_REPOSITORY/${service.name}:$IMAGE_TAG" \
-                                  -t "$ECR_REGISTRY/$ECR_REPOSITORY/${service.name}:latest" \
+                                docker build \\
+                                  -f "${service.context}/Dockerfile" \\
+                                  -t "\\$ECR_REGISTRY/\\$ECR_REPOSITORY/${service.name}:\\$IMAGE_TAG" \\
+                                  -t "\\$ECR_REGISTRY/\\$ECR_REPOSITORY/${service.name}:latest" \\
                                   "${service.context}"
 
-                                docker push "$ECR_REGISTRY/$ECR_REPOSITORY/${service.name}:$IMAGE_TAG"
-                                docker push "$ECR_REGISTRY/$ECR_REPOSITORY/${service.name}:latest"
+                                docker push "\\$ECR_REGISTRY/\\$ECR_REPOSITORY/${service.name}:\\$IMAGE_TAG"
+                                docker push "\\$ECR_REGISTRY/\\$ECR_REPOSITORY/${service.name}:latest"
                             """
                         }
                     }

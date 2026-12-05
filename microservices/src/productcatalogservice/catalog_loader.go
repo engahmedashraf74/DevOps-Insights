@@ -16,13 +16,10 @@ package main
 
 import (
 	"bytes"
-	"context"
-	"fmt"
 	"os"
 
 	pb "github.com/GoogleCloudPlatform/microservices-demo/src/productcatalogservice/genproto"
 	"github.com/golang/protobuf/jsonpb"
-
 )
 
 func loadCatalog(catalog *pb.ListProductsResponse) error {

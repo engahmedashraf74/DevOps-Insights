@@ -206,3 +206,7 @@ cartDatabase:
     endpointPort: ""
     certificate: ""
 
+# Optional shopping assistant service
+shoppingAssistantService:
+  create: false
+  name: shoppingassistantservice

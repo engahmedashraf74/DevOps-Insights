@@ -81,14 +81,8 @@ spec:
         - name: OTEL_SERVICE_NAME
           value: "{{ .Values.emailService.name }}"
         {{- end }}
-        {{- if .Values.googleCloudOperations.tracing }}
-        - name: ENABLE_TRACING
-          value: "1"
-        {{- end }}
-        {{- if not .Values.googleCloudOperations.profiler }}
         - name: DISABLE_PROFILER
           value: "1"
-        {{- end }}
         readinessProbe:
           periodSeconds: 5
           grpc:

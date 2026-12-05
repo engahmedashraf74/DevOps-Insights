@@ -116,16 +116,6 @@ spec:
           - name: OTEL_SERVICE_NAME
             value: "{{ .Values.frontend.name }}"
           {{- end }}
-          {{- if .Values.googleCloudOperations.tracing }}
-          - name: ENABLE_TRACING
-            value: "1"
-          {{- end }}
-          {{- if .Values.googleCloudOperations.profiler }}
-          - name: ENABLE_PROFILER
-            value: "1"
-          {{- end }}
-          - name: CYMBAL_BRANDING
-            value: {{ .Values.frontend.cymbalBranding | quote }}
           - name: ENABLE_ASSISTANT
             value: {{ .Values.shoppingAssistantService.create | quote }}
           - name: ENABLE_SINGLE_SHARED_SESSION

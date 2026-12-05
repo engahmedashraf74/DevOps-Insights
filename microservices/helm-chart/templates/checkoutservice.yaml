@@ -98,14 +98,6 @@ spec:
         - name: OTEL_SERVICE_NAME
           value: "{{ .Values.checkoutService.name }}"
         {{- end }}
-        {{- if .Values.googleCloudOperations.tracing }}
-        - name: ENABLE_TRACING
-          value: "1"
-        {{- end }}
-        {{- if .Values.googleCloudOperations.profiler }}
-        - name: ENABLE_PROFILER
-          value: "1"
-        {{- end }}
         resources:
           {{- toYaml .Values.checkoutService.resources | nindent 10 }}
 ---

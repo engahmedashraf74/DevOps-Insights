@@ -91,14 +91,8 @@ spec:
         - name: OTEL_SERVICE_NAME
           value: "{{ .Values.recommendationService.name }}"
         {{- end }}
-        {{- if .Values.googleCloudOperations.tracing }}
-        - name: ENABLE_TRACING
-          value: "1"
-        {{- end }}
-        {{- if not .Values.googleCloudOperations.profiler }}
         - name: DISABLE_PROFILER
           value: "1"
-        {{- end }}
         resources:
           {{- toYaml .Values.recommendationService.resources | nindent 10 }}
 ---

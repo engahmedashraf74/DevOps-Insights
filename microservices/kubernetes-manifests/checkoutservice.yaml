@@ -39,7 +39,7 @@ spec:
                 - ALL
             privileged: false
             readOnlyRootFilesystem: true
-          image: 661609780585.dkr.ecr.eu-central-1.amazonaws.com/checkoutservice:latest
+          image: 661609780585.dkr.ecr.eu-central-1.amazonaws.com/online-boutique/checkoutservice:latest
           ports:
             - containerPort: 5050
           readinessProbe:

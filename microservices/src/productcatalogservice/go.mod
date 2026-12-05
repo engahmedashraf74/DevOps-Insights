@@ -6,7 +6,6 @@ toolchain go1.27.1
 
 require (
 	cloud.google.com/go/alloydbconn v1.19.1
-	cloud.google.com/go/profiler v0.6.0
 	cloud.google.com/go/secretmanager v1.21.0
 	github.com/golang/protobuf v1.5.4
 	github.com/jackc/pgx/v5 v5.11.0

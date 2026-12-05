@@ -5,7 +5,6 @@ go 1.25.0
 toolchain go1.27.1
 
 require (
-	cloud.google.com/go/profiler v0.6.0
 	github.com/google/uuid v1.6.0
 	github.com/pkg/errors v0.9.1
 	github.com/sirupsen/logrus v1.10.2

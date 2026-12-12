@@ -40,7 +40,7 @@ spec:
                 - ALL
             privileged: false
             readOnlyRootFilesystem: true
-          image: 576946302808.dkr.ecr.eu-central-1.amazonaws.com/online-boutique/emailservice:cd083607eb93
+          image: 576946302808.dkr.ecr.eu-central-1.amazonaws.com/online-boutique/emailservice:22d5a63b9115
           ports:
             - containerPort: 8080
           env:

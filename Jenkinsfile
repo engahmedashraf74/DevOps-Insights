@@ -12,8 +12,8 @@ pipeline {
 
     environment {
         AWS_REGION     = 'eu-central-1'
-        AWS_ACCOUNT_ID = '661609780585'
-        ECR_REGISTRY   = '661609780585.dkr.ecr.eu-central-1.amazonaws.com'
+        AWS_ACCOUNT_ID = '576946302808'
+        ECR_REGISTRY   = '576946302808.dkr.ecr.eu-central-1.amazonaws.com'
         ECR_REPOSITORY = 'online-boutique'
     }
 

@@ -13,7 +13,7 @@ provider "aws" {
 }
 
 resource "aws_s3_bucket" "terraform_state" {
-  bucket = "online-boutique-terraform-state-ahmed-2026"
+  bucket = "online-boutique-terraform-state-new-2026"
 
   tags = {
     Name    = "Online Boutique Terraform State"

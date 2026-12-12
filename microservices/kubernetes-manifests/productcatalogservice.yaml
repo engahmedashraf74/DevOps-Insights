@@ -40,7 +40,7 @@ spec:
                 - ALL
             privileged: false
             readOnlyRootFilesystem: true
-          image: 661609780585.dkr.ecr.eu-central-1.amazonaws.com/online-boutique/productcatalogservice:0fd413bbcd81
+          image: 576946302808.dkr.ecr.eu-central-1.amazonaws.com/online-boutique/productcatalogservice:cd083607eb93
           ports:
             - containerPort: 3550
           env:

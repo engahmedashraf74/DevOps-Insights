@@ -118,84 +118,65 @@ SERVICES
             }
         }
 
-        stage('Update Kubernetes Manifests') {
-            when {
-                expression { env.SKIP_CI != 'true' }
-            }
-            steps {
-                withCredentials([usernamePassword(
-                    credentialsId: 'github-gitops-credentials',
-                    usernameVariable: 'GIT_USERNAME',
-                    passwordVariable: 'GIT_TOKEN'
-                )]) {
-                    sh '''
-                        set -eu
 
-                        MANIFEST_DIR="microservices/kubernetes-manifests"
+stage('Update Kubernetes Manifests') {
+    when {
+        expression { env.SKIP_CI != 'true' }
+    }
+    steps {
+        withCredentials([usernamePassword(
+            credentialsId: 'github-gitops-credentials',
+            usernameVariable: 'GIT_USERNAME',
+            passwordVariable: 'GIT_TOKEN'
+        )]) {
+            sh '''
+                set -eu
 
-                        for SERVICE_NAME in adservice cartservice checkoutservice currencyservice emailservice frontend paymentservice productcatalogservice recommendationservice shippingservice; do
-                            MANIFEST="$MANIFEST_DIR/$SERVICE_NAME.yaml"
-                            echo "Updating image tag in $MANIFEST"
+                MANIFEST_DIR="microservices/kubernetes-manifests"
 
-                            sed -i -E "s|(^[[:space:]]*image:[[:space:]]*$ECR_REGISTRY/$ECR_REPOSITORY/$SERVICE_NAME:).*|\\1$IMAGE_TAG|" "$MANIFEST"
+                for SERVICE_NAME in adservice cartservice checkoutservice currencyservice emailservice frontend paymentservice productcatalogservice recommendationservice shippingservice; do
+                    MANIFEST="$MANIFEST_DIR/$SERVICE_NAME.yaml"
+                    echo "Updating image tag in $MANIFEST"
 
-                            grep -q "$ECR_REGISTRY/$ECR_REPOSITORY/$SERVICE_NAME:$IMAGE_TAG" "$MANIFEST"
-                        done
+                    sed -i -E "s|(^[[:space:]]*image:[[:space:]]*)[0-9]{12}\\.dkr\\.ecr\\.${AWS_REGION}\\.amazonaws\\.com/${ECR_REPOSITORY}/${SERVICE_NAME}:.*|\\1${ECR_REGISTRY}/${ECR_REPOSITORY}/${SERVICE_NAME}:${IMAGE_TAG}|" "$MANIFEST"
 
-                        git config user.name "Jenkins CI"
-                        git config user.email "jenkins-ci@users.noreply.github.com"
-                        git add "$MANIFEST_DIR"/adservice.yaml \
-                                "$MANIFEST_DIR"/cartservice.yaml \
-                                "$MANIFEST_DIR"/checkoutservice.yaml \
-                                "$MANIFEST_DIR"/currencyservice.yaml \
-                                "$MANIFEST_DIR"/emailservice.yaml \
-                                "$MANIFEST_DIR"/frontend.yaml \
-                                "$MANIFEST_DIR"/paymentservice.yaml \
-                                "$MANIFEST_DIR"/productcatalogservice.yaml \
-                                "$MANIFEST_DIR"/recommendationservice.yaml \
-                                "$MANIFEST_DIR"/shippingservice.yaml
+                    grep -q "$ECR_REGISTRY/$ECR_REPOSITORY/$SERVICE_NAME:$IMAGE_TAG" "$MANIFEST"
+                done
 
-                        if git diff --cached --quiet; then
-                            echo "Kubernetes manifests already use image tag $IMAGE_TAG. Nothing to commit."
-                            exit 0
-                        fi
+                git config user.name "Jenkins CI"
+                git config user.email "jenkins-ci@users.noreply.github.com"
 
-                        git commit -m "[skip ci] Update Kubernetes image tags to $IMAGE_TAG"
+                git add "$MANIFEST_DIR"/*.yaml
 
-                        ASKPASS="$WORKSPACE/.git-askpass.sh"
-                        cat > "$ASKPASS" <<'ASKPASS_SCRIPT'
+                if git diff --cached --quiet; then
+                    echo "Kubernetes manifests already use image tag $IMAGE_TAG. Nothing to commit."
+                    exit 0
+                fi
+
+                git commit -m "[skip ci] Update Kubernetes image tags to $IMAGE_TAG"
+
+                ASKPASS="$WORKSPACE/.git-askpass.sh"
+                cat > "$ASKPASS" <<'ASKPASS_SCRIPT'
 #!/bin/sh
 case "$1" in
-    *Username*) printf '%s\n' "$GIT_USERNAME" ;;
-    *Password*) printf '%s\n' "$GIT_TOKEN" ;;
+    *Username*) printf '%s\\n' "$GIT_USERNAME" ;;
+    *Password*) printf '%s\\n' "$GIT_TOKEN" ;;
     *) exit 1 ;;
 esac
 ASKPASS_SCRIPT
-                        chmod 700 "$ASKPASS"
-                        trap 'rm -f "$ASKPASS"' EXIT
-                        export GIT_ASKPASS="$ASKPASS"
-                        export GIT_TERMINAL_PROMPT=0
 
-                        git push origin HEAD:main
-                        echo "Updated Kubernetes manifests pushed to GitHub."
-                    '''
-                }
-            }
+                chmod 700 "$ASKPASS"
+                trap 'rm -f "$ASKPASS"' EXIT
+                export GIT_ASKPASS="$ASKPASS"
+                export GIT_TERMINAL_PROMPT=0
+
+                git push origin HEAD:main
+                echo "Updated Kubernetes manifests pushed to GitHub."
+            '''
         }
     }
+}
 
-    post {
-        success {
-            script {
-                if (env.SKIP_CI == 'true') {
-                    echo 'GitOps-only commit processed. No images rebuilt.'
-                } else {
-                    echo 'All 10 Online Boutique images were pushed to Amazon ECR.'
-                    echo "Image tag: ${env.IMAGE_TAG}"
-                    echo 'Kubernetes manifests were updated and pushed to GitHub.'
-                }
-            }
-        }
         failure {
             echo 'CI/CD pipeline failed. Check the stage logs above.'
         }

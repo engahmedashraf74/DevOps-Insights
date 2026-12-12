@@ -40,7 +40,7 @@ spec:
                 - ALL
             privileged: false
             readOnlyRootFilesystem: true
-          image: 576946302808.dkr.ecr.eu-central-1.amazonaws.com/online-boutique/currencyservice:22d5a63b9115
+          image: 576946302808.dkr.ecr.eu-central-1.amazonaws.com/online-boutique/currencyservice:7b0ef9f7fca1
           ports:
             - name: grpc
               containerPort: 7000

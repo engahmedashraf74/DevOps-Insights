@@ -204,6 +204,7 @@ ASKPASS_SCRIPT
         }
     }
 
+    // Pipeline-level results are handled here, outside the stages block.
     post {
         success {
             script {
